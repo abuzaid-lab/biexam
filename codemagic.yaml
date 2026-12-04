@@ -16,6 +16,14 @@ workflows:
           flutter pub get
           dart run flutter_launcher_icons
           dart run flutter_native_splash:create
+      - name: Perbaiki kompatibilitas plugin dengan Gradle/AGP terbaru
+        script: |
+          # Plugin lama memakai proguard-android.txt yang sudah tidak didukung AGP baru
+          PC="${PUB_CACHE:-$HOME/.pub-cache}"
+          find "$PC/hosted" -path "*/android/build.gradle*" -type f 2>/dev/null | while read -r f; do
+            perl -pi -e "s/proguard-android\\.txt/proguard-android-optimize.txt/g" "$f"
+          done
+          grep -rn "proguard-android" "$PC/hosted"/flutter_inappwebview_android-*/android/build.gradle || true
       - name: Build APK
         script: |
           cd /tmp/proj
