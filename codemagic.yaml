@@ -1,0 +1,26 @@
+workflows:
+  android-apk:
+    name: BI Exam APK
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+    scripts:
+      - name: Buat proyek Flutter lalu timpa dengan file sekolah
+        script: |
+          flutter create --org id.sch.baktiidhata --project-name biexam_exambro --platforms=android,ios /tmp/proj
+          cp -R "$CM_BUILD_DIR"/. /tmp/proj/
+      - name: Pasang dependensi, ikon, dan splash
+        script: |
+          cd /tmp/proj
+          flutter pub get
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+      - name: Build APK
+        script: |
+          cd /tmp/proj
+          flutter build apk --release
+          mkdir -p "$CM_BUILD_DIR/output"
+          cp build/app/outputs/flutter-apk/app-release.apk "$CM_BUILD_DIR/output/BI-Exam.apk"
+    artifacts:
+      - output/*.apk
